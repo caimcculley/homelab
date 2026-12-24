@@ -17,7 +17,7 @@ Stand up the core of a small company’s Windows environment from scratch: a dom
 |CLIENT01|Windows 11 Enterprise, 2 vCPU, 4 GB RAM, vTPM, DHCP address from DC01. Runs the AD and Group Policy admin tools (RSAT) used to manage DC01|
 |Domain|lab.internal (NetBIOS: LAB)|
 
-![Lab network: internet, home router, MacBook Pro host, then vmnet2 with DC01 and CLIENT01](images/00-network-diagram.png)
+![Lab network: internet, home router, MacBook Pro host, then vmnet2 with DC01 and CLIENT01](images/00-network-diagram.PNG)
 
 What I built
 
@@ -28,11 +28,11 @@ What I built
 5. **Built and joined CLIENT01.** I installed Windows 11 Enterprise with a virtual TPM. I confirmed it got a DHCP lease and DNS from DC01, then joined it to the domain with `Add-Computer`.
 6. **Verified and snapshotted.** I confirmed the domain with `Get-ADDomain`, external name resolution through the forwarder, and an active DHCP scope, then took snapshots of both VMs.
 
-![AD DS, DNS and DHCP installed on DC01](images/01-dc01-roles.png)
+![AD DS, DNS and DHCP installed on DC01](images/01-dc01-roles.PNG)
 
-![SConfig on DC01, showing Server Core joined to lab.internal](images/01b-sconfig.png)
+![SConfig on DC01, showing Server Core joined to lab.internal](images/01b-sconfig.PNG)
 
-![ipconfig on CLIENT01: DHCP lease from DC01, DNS 10.10.10.10](images/02-client-ipconfig.png)
+![ipconfig on CLIENT01: DHCP lease from DC01, DNS 10.10.10.10](images/02-client-ipconfig.PNG)
 
 Part 2: Users, groups and Group Policy
 
@@ -45,19 +45,19 @@ With the domain running, I set it up the way a small company would. Because DC01
 5. **Created two Group Policy Objects.** *U - Map Finance Drive* maps F: to the `\\\\DC01\\Finance` share. The GPO applies to everyone in the Users OU, and item-level targeting limits the drive to GRP-Finance. *U - Block Control Panel* blocks Control Panel and Settings for GRP-HR and GRP-Finance, using security filtering with Domain Computers kept on Read.
 6. **Tested as real users.** I signed in to CLIENT01 as mlopez, anguyen and pshah, confirmed which policies applied with `gpresult /r`, checked the F: drive, and triggered a lockout on pshah with wrong passwords. The results matched the design: mlopez (GRP-Finance) got the F: drive and the Control Panel block, pshah (GRP-HR) got only the block, and anguyen (GRP-IT) got neither.
 
-![LAB OU tree and users in Active Directory Users and Computers](images/03-ad-ou-tree.png)
+![LAB OU tree and users in Active Directory Users and Computers](images/03-ad-ou-tree.PNG)
 
-![Users created from the CSV, with department and title](images/04-users-table.png)
+![Users created from the CSV, with department and title](images/04-users-table.PNG)
 
-![Both GPOs linked to the Users OU](images/05-gpo-links.png)
+![Both GPOs linked to the Users OU](images/05-gpo-links.PNG)
 
-![gpresult as mlopez showing both GPOs applied](images/06-gpresult-mlopez.png)
+![gpresult as mlopez showing both GPOs applied](images/06-gpresult-mlopez.PNG)
 
-![Finance (F:) mapped for mlopez](images/07-finance-drive.png)
+![Finance (F:) mapped for mlopez](images/07-finance-drive.PNG)
 
-![Control Panel blocked by Group Policy](images/08-control-panel-blocked.png)
+![Control Panel blocked by Group Policy](images/08-control-panel-blocked.PNG)
 
-![pshah locked out after 5 failed sign-ins](images/09-account-lockout.png)
+![pshah locked out after 5 failed sign-ins](images/09-account-lockout.PNG)
 
 ## Problems and fixes
 
