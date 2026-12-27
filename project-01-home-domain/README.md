@@ -19,7 +19,7 @@ Stand up the core of a small company’s Windows environment from scratch: a dom
 
 ![Lab network: internet, home router, MacBook Pro host, then vmnet2 with DC01 and CLIENT01](images/00-network-diagram.PNG)
 
-What I built
+## What I built
 
 1. **Prepared the host.** I erased the Mac and updated it to macOS Tahoe. I turned on FileVault and the firewall, disabled sleep on power with `pmset`, and set the battery to optimized charging for always-on use. I skipped signing in with an Apple ID to keep personal data off the lab machine.
 2. **Built an isolated lab network.** In Fusion I created a custom NAT network, vmnet2, on 10.10.10.0/24 with VMware’s DHCP turned off, so the domain controller hands out addresses the way it would in a real office.
@@ -34,7 +34,7 @@ What I built
 
 ![ipconfig on CLIENT01: DHCP lease from DC01, DNS 10.10.10.10](images/02-client-ipconfig.PNG)
 
-Part 2: Users, groups and Group Policy
+## Part 2: Users, groups and Group Policy
 
 With the domain running, I set it up the way a small company would. Because DC01 has no desktop, I did all of this from CLIENT01 with the Remote Server Administration Tools (RSAT) and PowerShell.
 
@@ -42,7 +42,7 @@ With the domain running, I set it up the way a small company would. Because DC01
 2. **Created groups and users.** I made department groups (GRP-IT, GRP-HR and GRP-Finance) and created 9 fictional users from a CSV with a PowerShell script, setting each user’s department, title and group.
 3. **Separated admin accounts.** I use `cai` for everyday work, as a member of GRP-IT, and `cai.admin` only for admin tasks, as the only one of the two in Domain Admins, so a compromised daily account can’t change the domain.
 4. **Set a password and lockout policy.** Passwords must be at least 12 characters and meet complexity rules, and an account locks for 15 minutes after 5 failed sign-ins.
-5. **Created two Group Policy Objects.** *U - Map Finance Drive* maps F: to the `\\\\DC01\\Finance` share. The GPO applies to everyone in the Users OU, and item-level targeting limits the drive to GRP-Finance. *U - Block Control Panel* blocks Control Panel and Settings for GRP-HR and GRP-Finance, using security filtering with Domain Computers kept on Read.
+5. **Created two Group Policy Objects.** *U - Map Finance Drive* maps F: to the `\\DC01\Finance` share. The GPO applies to everyone in the Users OU, and item-level targeting limits the drive to GRP-Finance. *U - Block Control Panel* blocks Control Panel and Settings for GRP-HR and GRP-Finance, using security filtering with Domain Computers kept on Read.
 6. **Tested as real users.** I signed in to CLIENT01 as mlopez, anguyen and pshah, confirmed which policies applied with `gpresult /r`, checked the F: drive, and triggered a lockout on pshah with wrong passwords. The results matched the design: mlopez (GRP-Finance) got the F: drive and the Control Panel block, pshah (GRP-HR) got only the block, and anguyen (GRP-IT) got neither.
 
 ![LAB OU tree and users in Active Directory Users and Computers](images/03-ad-ou-tree.PNG)
@@ -90,13 +90,13 @@ With the domain running, I set it up the way a small company would. Because DC01
 
 **6. Finance users didn’t get the F: drive.**
 
-* **Cause:** the drive map GPO pointed to `\\\\DC01\\Finance`, but the share didn’t exist. I had set up the drive map without checking that the share was there.
+* **Cause:** the drive map GPO pointed to `\\DC01\Finance`, but the share didn’t exist. I had set up the drive map without checking that the share was there.
 * **Fix:** on DC01, I created the folder with `New-Item` and the share with `New-SmbShare`, giving GRP-Finance change access. After `gpupdate /force` and a fresh sign-in, F: appeared for mlopez.
-* **Lesson:** when a mapped drive is missing, test the path directly with `dir \\\\DC01\\Finance` before blaming Group Policy.
+* **Lesson:** when a mapped drive is missing, test the path directly with `dir \\DC01\Finance` before blaming Group Policy.
 
 **7. CLIENT01 couldn’t find the domain after a restart.** After I shut both VMs down for snapshots, AD commands on CLIENT01 failed with “Unable to find a default server with Active Directory Web Services running.” `nltest /dsgetdc:lab.internal` returned error 1355, no such domain.
 
-* **How I found it:** CLIENT01 had a valid lease and could ping DC01, but `Resolve-DnsName \_ldap.\_tcp.dc.\_msdcs.lab.internal -Type SRV` said the name didn’t exist. The SRV records that clients use to find a domain controller were missing.
+* **How I found it:** CLIENT01 had a valid lease and could ping DC01, but `Resolve-DnsName _ldap._tcp.dc._msdcs.lab.internal -Type SRV` said the name didn’t exist. The SRV records that clients use to find a domain controller were missing.
 * **Fix:** on DC01, I confirmed it used itself for DNS (127.0.0.1), then restarted Netlogon and ran `nltest /dsregdns` and `ipconfig /registerdns` to re-register the records.
 * **Lesson:** start the domain controller first and give it a few minutes. When clients can’t find the domain, check the SRV records before anything else.
 
