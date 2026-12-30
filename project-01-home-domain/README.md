@@ -39,7 +39,7 @@ Stand up the core of a small company’s Windows environment from scratch: a dom
 With the domain running, I set it up the way a small company would. Because DC01 has no desktop, I did all of this from CLIENT01 with the Remote Server Administration Tools (RSAT) and PowerShell.
 
 1. **Built an OU structure.** I created a top-level LAB OU with child OUs for Users, Computers, Groups, Admins and Service Accounts, so lab objects stay separate from the built-in containers.
-2. **Created groups and users.** I made department groups (GRP-IT, GRP-HR and GRP-Finance) and created 9 fictional users from a CSV with a PowerShell script, setting each user’s department, title and group.
+2. **Created groups and users.** I made department groups (GRP-IT, GRP-HR and GRP-Finance) and created 9 fictional users from [a CSV](scripts/users.csv) with [a PowerShell script](scripts/New-LabUsers.ps1), setting each user’s department, title and group. The script here is a cleaned-up version of the one I ran.
 3. **Separated admin accounts.** I use `cai` for everyday work, as a member of GRP-IT, and `cai.admin` only for admin tasks, as the only one of the two in Domain Admins, so a compromised daily account can’t change the domain.
 4. **Set a password and lockout policy.** Passwords must be at least 12 characters and meet complexity rules, and an account locks for 15 minutes after 5 failed sign-ins.
 5. **Created two Group Policy Objects.** *U - Map Finance Drive* maps F: to the `\\DC01\Finance` share. The GPO applies to everyone in the Users OU, and item-level targeting limits the drive to GRP-Finance. *U - Block Control Panel* blocks Control Panel and Settings for GRP-HR and GRP-Finance, using security filtering with Domain Computers kept on Read.
@@ -97,8 +97,10 @@ With the domain running, I set it up the way a small company would. Because DC01
 **7. CLIENT01 couldn’t find the domain after a restart.** After I shut both VMs down for snapshots, AD commands on CLIENT01 failed with “Unable to find a default server with Active Directory Web Services running.” `nltest /dsgetdc:lab.internal` returned error 1355, no such domain.
 
 * **How I found it:** CLIENT01 had a valid lease and could ping DC01, but `Resolve-DnsName _ldap._tcp.dc._msdcs.lab.internal -Type SRV` said the name didn’t exist. The SRV records that clients use to find a domain controller were missing.
-* **Fix:** on DC01, I confirmed it used itself for DNS (127.0.0.1), then restarted Netlogon and ran `nltest /dsregdns` and `ipconfig /registerdns` to re-register the records.
-* **Lesson:** start the domain controller first and give it a few minutes. When clients can’t find the domain, check the SRV records before anything else.
+* **First fix:** on DC01, I confirmed it used itself for DNS (127.0.0.1), then restarted Netlogon and ran `nltest /dsregdns` and `ipconfig /registerdns` to re-register the records.
+* **It came back a week later.** The event logs on DC01 pointed to a likely cause: after a restart, Netlogon started about 12 seconds before DNS was ready, and logged event 5774 when a record failed to register.
+* **Lasting fix:** I added a startup task that runs `nltest /dsregdns` 3 minutes after boot, then restarted DC01 and confirmed CLIENT01 could find the domain.
+* **Lesson:** re-registering the records fixed the symptom, not the cause. When a problem comes back, compare event times across logs before repeating the same fix.
 
 ## What I learned
 
