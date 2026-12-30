@@ -7,12 +7,12 @@ A hands-on lab for practicing systems administration and security, built on a de
 | # | Project | Status |
 | --- | --- | --- |
 | 1 | [Home Active Directory domain](project-01-home-domain/) | Complete |
-| 2 | PowerShell admin toolkit | Planned |
-| 3 | Linux server joined to AD | Planned |
-| 4 | File server and backups | Planned |
-| 5 | Hybrid identity with Entra ID | Planned |
-| 6 | Firewall and VLANs | Planned |
-| 7 | SIEM and detection | Planned |
+| 2 | Firewall and VLANs | Planned |
+| 3 | PowerShell admin toolkit | Planned |
+| 4 | Hybrid identity with Entra ID | Planned |
+| 5 | Linux server joined to AD | Planned |
+| 6 | SIEM and detection | Planned |
+| 7 | File server and backups | Planned |
 
 ## Lab environment
 

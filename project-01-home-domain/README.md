@@ -115,6 +115,6 @@ With the domain running, I set it up the way a small company would. Because DC01
 
 ## Next
 
-* Project 2: turn the user-creation and bulk password-reset scripts into a PowerShell admin toolkit for onboarding and offboarding
+* Project 3: turn the user-creation and bulk password-reset scripts into a PowerShell admin toolkit for onboarding and offboarding
 * Rebuild DC01 from my notes and scripts before its evaluation expires in mid-June 2027
 
